@@ -1,0 +1,26 @@
+mqtt:
+  host: mqtt_broker
+
+detectors:
+  owl:
+    type: cpu
+
+cameras:
+  dummy_camera:
+    enabled: true
+    ffmpeg:
+      input_args: -re -stream_loop -1
+      inputs:
+        - path: /media/frigate/sample_walk.mp4
+          roles:
+            - detect
+    detect:
+      enabled: true
+      fps: 5
+    objects:
+      track:
+        - person
+      filters:
+        person:
+          threshold: 0.3
+          min_score: 0.2

@@ -1,0 +1,15 @@
+.env
+.DS_Store
+.idea/
+__pycache__/
+# runtime data from the containers — never commit
+mosquitto/data/
+mosquitto/log/
+frigate/storage/
+homeassistant/*
+!homeassistant/configuration.yaml
+recordings/
+clips/
+exports/
+*.mp4
+*.mov

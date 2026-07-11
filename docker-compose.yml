@@ -1,0 +1,49 @@
+services:
+  # 1. THE SECURITY & COMMUNICATION BROKER
+  mqtt_broker:
+    image: eclipse-mosquitto:2.0
+    container_name: mosquitto_broker
+    restart: unless-stopped
+    ports:
+      - "1883:1883"      
+      - "9001:9001"      
+    volumes:
+      # This points to the config file you just created
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - ./mosquitto/data:/mosquitto/data
+      - ./mosquitto/log:/mosquitto/log
+
+  # 2. THE INTELLIGENT AI SURVEILLANCE ENGINE
+  frigate_ai:
+      image: ghcr.io/blakeblackshear/frigate:stable
+      container_name: frigate_surveillance
+      restart: unless-stopped
+      privileged: true
+      shm_size: "256mb"
+      volumes:
+        - /etc/localtime:/etc/localtime:ro
+        - frigate_config:/config
+        - ./frigate/storage:/media/frigate/storage
+        - ./sample_walk.mp4:/media/frigate/sample_walk.mp4
+      ports:
+        - "5001:5000"
+        - "8554:8554"
+      depends_on:
+        - mqtt_broker     
+
+  # 3. THE SMART HOME CONTROL ENVIRONMENT
+  smart_home:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: home_assistant_hub
+    restart: unless-stopped
+    privileged: true
+    # Removed network_mode: host for Mac compatibility
+    ports:
+      - "8123:8123"      # Explicitly exposing the Home Assistant web panel port
+    volumes:
+      - ./homeassistant:/config
+      - /etc/localtime:/etc/localtime:ro
+    depends_on:
+      - mqtt_broker
+volumes:
+  frigate_config:
